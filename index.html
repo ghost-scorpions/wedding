@@ -1,0 +1,361 @@
+﻿<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>دعوة الفرح</title>
+    <style>
+        :root { --hacker: #00FF00; --gold: #FFD700; --pink: #FF00FF; --red: #FF0000; }
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; font-family: 'Courier New', monospace; background: #000; color: #fff; overflow: hidden; }
+        
+        .screen { display: none; width: 100%; height: 100%; position: absolute; top: 0; left: 0; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+        .active { display: flex; }
+
+        /* زر Power الثابت */
+        .power-exit {
+            position: fixed; bottom: 15px; left: 15px; width: 50px; height: 50px;
+            background: #222; border: 2px solid var(--red); border-radius: 50%;
+            display: flex; justify-content: center; align-items: center; cursor: pointer;
+            z-index: 9999; box-shadow: 0 0 15px var(--red); animation: blink 1s infinite alternate;
+        }
+
+        /* اسم العريس والعروسة بحركات احترافية */
+        .couple-names {
+            font-size: 45px;
+            font-weight: bold;
+            margin-top: 10px;
+            text-shadow: 0 0 20px var(--pink);
+            animation: magicColors 3s infinite linear, pulse 1.5s infinite alternate;
+        }
+
+        @keyframes magicColors {
+            0% { color: var(--gold); }
+            33% { color: var(--pink); }
+            66% { color: #00ffff; }
+            100% { color: var(--gold); }
+        }
+
+        @keyframes pulse {
+            from { transform: scale(1); opacity: 0.8; }
+            to { transform: scale(1.1); opacity: 1; }
+        }
+
+        /* شاشة البداية */
+        .neon-btn { 
+            padding: 40px 60px; font-size: 35px; background: transparent; border: 5px solid var(--hacker); 
+            color: var(--hacker); cursor: pointer; animation: blink 0.5s infinite; box-shadow: 0 0 40px var(--hacker); 
+        }
+
+        /* القرآن الكريم */
+        .quran { color: var(--hacker); font-size: 24px; font-weight: bold; line-height: 2; padding: 25px; white-space: pre-wrap; text-shadow: 0 0 10px var(--hacker); }
+
+        /* الهيصة */
+        .party-bg { animation: bgChange 2s infinite alternate; }
+        @keyframes bgChange { 0% { background: #0a001a; } 100% { background: #1a0a00; } }
+        .emoji-float { position: absolute; font-size: 30px; animation: float 5s linear infinite; z-index: 1; pointer-events: none; opacity: 0.5; }
+        @keyframes float { 0% { transform: translateY(110vh); } 100% { transform: translateY(-10vh); } }
+
+        /* المربعات */
+        .card { 
+            width: 105px; height: 105px; background: rgba(0,0,0,0.9); border: 3px solid #fff; margin: 8px;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            cursor: pointer; transform: translateY(800px); transition: 1s; z-index: 10; font-weight: bold;
+            animation: cardBlink 0.5s infinite alternate;
+        }
+        @keyframes cardBlink { from { border-color: var(--gold); } to { border-color: var(--pink); } }
+        .stuck { transform: translateY(0) !important; }
+
+        .info-text { font-size: 35px; font-weight: bold; margin: 15px; animation: colS 0.8s infinite; display: none; }
+        @keyframes colS { 0% { color: #fff; } 50% { color: var(--gold); } 100% { color: var(--hacker); } }
+
+        .back-btn { 
+            display: none; position: fixed; bottom: 80px; font-size: 18px; color: #fff; 
+            background: #000; border: 2px solid var(--hacker); padding: 12px 30px; 
+            cursor: pointer; animation: blink 0.8s infinite; z-index: 100;
+        }
+
+        /* شاشات الهاكر */
+        .hacker-screen { background: #000 !important; color: var(--hacker) !important; }
+        .evil-btn { font-size: 100px; cursor: pointer; animation: blink 0.4s infinite; filter: drop-shadow(0 0 20px red); }
+        
+        .phone-box {
+            background: #000; border: 3px solid var(--hacker); color: var(--hacker); 
+            font-size: 26px; text-align: center; padding: 20px; width: 85%; animation: blink 1s infinite; outline: none;
+        }
+
+        .sat-status { font-family: monospace; font-size: 18px; border-bottom: 1px solid var(--hacker); width: 90%; padding-bottom: 10px; margin-bottom: 15px; }
+        .lamp { width: 15px; height: 15px; background: red; border-radius: 50%; display: inline-block; animation: blink 0.2s infinite; box-shadow: 0 0 15px red; }
+
+        #log-stream { font-family: monospace; font-size: 13px; text-align: left; width: 90%; height: 60vh; overflow: hidden; background: #000; padding: 10px; white-space: pre-wrap; }
+
+        @keyframes blink { 0% { opacity: 0.2; } 100% { opacity: 1; } }
+        .loading::after { content: ''; animation: dots 1.5s infinite; }
+        @keyframes dots { 0% { content: ''; } 33% { content: '.'; } 66% { content: '..'; } 100% { content: '...'; } }
+    </style>
+</head>
+<body>
+
+    <div class="power-exit" onclick="forceExit()" title="خروج نهائي">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="red" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path><line x1="12" y1="2" x2="12" y2="12"></line></svg>
+    </div>
+
+    <div id="s1" class="screen active">
+        <button class="neon-btn" onclick="startApp()">دعوة الفرح</button>
+    </div>
+
+    <div id="s2" class="screen">
+        <h1 id="count1" style="font-size: 180px; color: var(--gold);">3</h1>
+    </div>
+
+    <div id="s3" class="screen party-bg">
+        <div class="quran" id="quran"></div>
+    </div>
+
+    <div id="s4" class="screen party-bg">
+        <div id="couple" style="font-size: 100px; transform: translateY(800px); transition: 1.5s;">🤵‍♂️👰‍♀️</div>
+        <div id="names_group" style="transform: translateY(800px); transition: 1.8s;">
+            <div class="couple-names">كريم & أماني</div>
+        </div>
+        <h2 style="color:var(--gold); margin-top: 15px;">نتشرف بحضوركم</h2>
+        <div style="display:flex; z-index:10;">
+            <div class="card" id="c1" onclick="showLoc()">📍<br>المكان</div>
+            <div class="card" id="c2" onclick="showTime()">📅<br>الزمان</div>
+            <div class="card" id="c3" onclick="showGift()">🎁<br>الهدية</div>
+        </div>
+    </div>
+
+    <div id="screen_loc" class="screen party-bg">
+        <div id="loc1" class="info-text">قاعة الموڤنبي بطلخا</div>
+        <div id="loc2" class="info-text">أمام مسجد غنام</div>
+        <div id="loc3" class="info-text">بالموقف القديم</div>
+        <button id="b_loc" class="back-btn" onclick="back()">الرجوع للصفحة الرئيسية</button>
+    </div>
+
+    <div id="screen_time" class="screen party-bg">
+        <div class="info-text" style="display:block;">يوم السبت <br> 27 / 06 / 2026</div>
+        <button id="b_time" class="back-btn" onclick="back()" style="display:block;">الرجوع للصفحة الرئيسية</button>
+    </div>
+
+    <div id="screen_gift" class="screen hacker-screen">
+        <h2 style="color: red; padding: 20px;">لاختراق أي هاتف اضغط الإيموشن</h2>
+        <div class="evil-btn" onclick="startSat()">😈</div>
+        <button id="gift_back" class="back-btn" onclick="back()" style="position:relative; bottom:-50px;">الرجوع للصفحة الرئيسية</button>
+    </div>
+
+    <div id="screen_sat" class="screen hacker-screen">
+        <h1 class="loading">جاري البحث عن أقرب قمر صناعي</h1>
+    </div>
+
+    <div id="screen_pre_count" class="screen hacker-screen">
+        <h1 id="pre_c" style="font-size: 180px;">5</h1>
+    </div>
+
+    <div id="screen_input" class="screen hacker-screen">
+        <input type="tel" id="pBox" class="phone-box" placeholder="ادخل رقم الهاتف المستهدف" oninput="liveCheck(this)">
+        <p id="err" style="color:red; display:none; margin-top:20px; font-weight:bold;">خطأ: الرقم غير صحيح! أعد المحاولة</p>
+    </div>
+
+    <div id="screen_mid_count" class="screen hacker-screen">
+        <h1 id="mid_c" style="font-size: 180px; color: red;">9</h1>
+    </div>
+
+    <div id="screen_hack" class="screen hacker-screen">
+        <div class="sat-status">
+            <span class="lamp"></span> SIGNAL: <span id="sig">0%</span> | UPLINK: CONNECTED
+        </div>
+        <div id="log-stream"></div>
+    </div>
+
+    <div id="screen_final_count" class="screen hacker-screen">
+        <h1 id="last_c" style="font-size: 180px; color: red;">10</h1>
+    </div>
+
+    <div id="screen_final" class="screen party-bg">
+        <div id="joke" class="info-text" style="display:block;"></div>
+        <button id="b_final" class="back-btn" onclick="back()" style="display:block;">الرجوع للرئيسية</button>
+    </div>
+
+    <script>
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function typeSound() {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(Math.random() * 150 + 60, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.04);
+            osc.start(); osc.stop(audioCtx.currentTime + 0.04);
+        }
+
+        function beep(freq = 440, duration = 100) {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.frequency.value = freq; osc.start();
+            setTimeout(() => osc.stop(), duration);
+        }
+
+        function show(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        function startApp() {
+            if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+            show('s2');
+            let c = 3;
+            let i = setInterval(() => {
+                c--; beep(600);
+                if(c>=0) document.getElementById('count1').innerText = c;
+                else { clearInterval(i); writeQ(); }
+            }, 1000);
+        }
+
+        function writeQ() {
+            show('s3');
+            createEm();
+            const txt = "بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ \n\n \"وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْواجاً \n لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً\"";
+            let n = 0; let el = document.getElementById('quran');
+            let t = setInterval(() => {
+                el.innerText += txt[n]; n++;
+                if(n >= txt.length) { clearInterval(t); setTimeout(goParty, 2000); }
+            }, 60);
+        }
+
+        function goParty() {
+            show('s4');
+            setTimeout(() => document.getElementById('couple').classList.add('stuck'), 100);
+            setTimeout(() => document.getElementById('names_group').classList.add('stuck'), 300);
+            setTimeout(() => document.getElementById('c1').classList.add('stuck'), 500);
+            setTimeout(() => document.getElementById('c2').classList.add('stuck'), 700);
+            setTimeout(() => document.getElementById('c3').classList.add('stuck'), 900);
+        }
+
+        function createEm() {
+            const icons = ['🎉','✨','❤️','💍'];
+            setInterval(() => {
+                if(document.querySelector('.active').classList.contains('hacker-screen')) return;
+                let e = document.createElement('div');
+                e.className = 'emoji-float';
+                e.innerText = icons[Math.floor(Math.random()*icons.length)];
+                e.style.left = Math.random() * 95 + 'vw';
+                document.body.appendChild(e);
+                setTimeout(() => e.remove(), 5000);
+            }, 300);
+        }
+
+        let locInterval;
+        function showLoc() {
+            show('screen_loc');
+            let step = 1;
+            const locs = [document.getElementById('loc1'), document.getElementById('loc2'), document.getElementById('loc3')];
+            function cycle() {
+                locs.forEach(l => l.style.display = 'none');
+                locs[step-1].style.display = 'block';
+                step = step < 3 ? step + 1 : 1;
+            }
+            cycle();
+            locInterval = setInterval(cycle, 2000);
+            setTimeout(() => document.getElementById('b_loc').style.display = 'block', 4000);
+        }
+
+        function showTime() { 
+            show('screen_time'); 
+            setTimeout(()=>document.getElementById('b_time').style.display='block', 2000); 
+        }
+        
+        function startSat() {
+            show('screen_sat');
+            setTimeout(() => {
+                show('screen_pre_count');
+                let c = 5;
+                let t = setInterval(() => {
+                    c--; beep(800);
+                    document.getElementById('pre_c').innerText = c;
+                    if(c<=0) { clearInterval(t); show('screen_input'); }
+                }, 1000);
+            }, 8000);
+        }
+
+        function liveCheck(inpt) {
+            if(inpt.value.length === 11) {
+                if(/^01\d{9}$/.test(inpt.value)) {
+                    document.getElementById('err').style.display = 'none';
+                    midCount();
+                } else {
+                    document.getElementById('err').style.display = 'block';
+                    inpt.value = "";
+                }
+            }
+        }
+
+        function midCount() {
+            show('screen_mid_count');
+            let c = 9;
+            let t = setInterval(() => {
+                c--; beep(1000, 50);
+                document.getElementById('mid_c').innerText = c;
+                if(c<=0) { clearInterval(t); runHack(); }
+            }, 1000);
+        }
+
+        function runHack() {
+            show('screen_hack');
+            setInterval(() => {
+                const s = ["52%", "89%", "100%", "74%", "98%"];
+                document.getElementById('sig').innerText = s[Math.floor(Math.random()*s.length)];
+            }, 800);
+
+            let log = document.getElementById('log-stream');
+            let m = ["CRACKING_SYSTEM...", "FIREWALL_BYPASSED", "ACCESSING_GALLERY", "DOWNLOADING_CONTACTS", "SIM_CLONED", "UPLOADING_LOGS", "BREACH_SUCCESS"];
+            let n = 0;
+            let i = setInterval(() => {
+                typeSound();
+                log.innerText += `> [HACK_LOG_${n}] ${m[Math.floor(Math.random()*m.length)]}\n`;
+                log.scrollTop = log.scrollHeight;
+                n++; if(n >= 55) { clearInterval(i); finalC(); }
+            }, 200);
+        }
+
+        function finalC() {
+            show('screen_final_count');
+            let c = 10;
+            let i = setInterval(() => {
+                c--; beep(1200, 200);
+                document.getElementById('last_c').innerText = c;
+                if(c<=0) { clearInterval(i); finalJoke(); }
+            }, 1000);
+        }
+
+        function finalJoke() {
+            show('screen_final');
+            const msgs = ["لا لا ده مقلب يا بطل 😂", "مستنيينكم تنورونا وتفرحوا معانا 🎉", "أحلى فرح لأحلى ضيوف ✨"];
+            let idx = 0; let el = document.getElementById('joke');
+            function change() {
+                el.innerText = msgs[idx]; idx = (idx + 1) % msgs.length;
+            }
+            change(); setInterval(change, 3000);
+            setTimeout(() => document.getElementById('b_final').style.display = 'block', 2000);
+        }
+
+        function back() { 
+            clearInterval(locInterval);
+            document.querySelectorAll('.back-btn').forEach(b => b.style.display='none');
+            show('s4'); 
+        }
+
+        function showGift() { 
+            show('screen_gift'); 
+            setTimeout(() => document.getElementById('gift_back').style.display='block', 10000);
+        }
+
+        function forceExit() {
+            if(confirm("هل تريد الخروج والعودة للبداية؟")) {
+                location.reload();
+            }
+        }
+    </script>
+</body>
+</html>
